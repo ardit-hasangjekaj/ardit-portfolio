@@ -1173,6 +1173,182 @@ h1, h2 {
 .player__step--next::before { content: none; }
 .player__step--next::after { border-width: 0.3rem 0 0.3rem 0.48rem; border-color: transparent transparent transparent currentColor; }
 
+/* Some phone browsers stretch an embedded page wider than its box; this keeps it inside */
+.player__frame iframe { width: 1px; min-width: 100%; max-width: 100%; }
+
+/* The full screen video on phones */
+.player__frame:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
+.player__frame:-webkit-full-screen { width: 100%; height: 100%; border: 0; border-radius: 0; }
+
+/* "Turn your phone" hint and the full screen button: phones held upright, 16:9 videos only */
+.player__turn { display: none; }
+
+.player__hint {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.7rem;
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	letter-spacing: 0.04em;
+	color: var(--muted);
+}
+.player__hint[hidden] { display: none; }
+.player__hint::before {                  /* a phone outline that turns on its side */
+	content: "";
+	flex: none;
+	width: 0.6rem;
+	height: 0.95rem;
+	border: 1.5px solid currentColor;
+	border-radius: 2px;
+	animation: turn-phone 2.4s var(--ease) 0.5s 2 both;
+}
+@keyframes turn-phone {
+	0%, 15% { transform: rotate(0); }
+	45%, 85% { transform: rotate(-90deg); }
+	100% { transform: rotate(0); }
+}
+
+.player__full {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: 2.75rem;
+	padding: 0 1.1rem;
+	border: 1px solid #4a4e59;
+	border-radius: 6px;
+	background: var(--panel);
+	font-weight: 600;
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+.player__full[hidden] { display: none; }
+.player__full::before {                  /* four corner marks */
+	content: "";
+	width: 0.85rem;
+	height: 0.85rem;
+	background:
+		linear-gradient(currentColor 0 0) left top / 0.32rem 2px,
+		linear-gradient(currentColor 0 0) left top / 2px 0.32rem,
+		linear-gradient(currentColor 0 0) right top / 0.32rem 2px,
+		linear-gradient(currentColor 0 0) right top / 2px 0.32rem,
+		linear-gradient(currentColor 0 0) left bottom / 0.32rem 2px,
+		linear-gradient(currentColor 0 0) left bottom / 2px 0.32rem,
+		linear-gradient(currentColor 0 0) right bottom / 0.32rem 2px,
+		linear-gradient(currentColor 0 0) right bottom / 2px 0.32rem;
+	background-repeat: no-repeat;
+}
+
+/* Phones held upright: the player takes the whole screen, the video runs
+   edge to edge, and the buttons sit where a thumb reaches them */
+@media (max-width: 600px) and (orientation: portrait) {
+	.player {
+		width: 100%;
+		height: 100%;
+		max-width: 100%;
+		max-height: 100%;
+		margin: 0;
+		padding: max(0.75rem, env(safe-area-inset-top)) 0 max(0.9rem, env(safe-area-inset-bottom));
+		background: #08090b;
+	}
+	.player[open] { display: flex; flex-direction: column; }
+
+	.player .player__bar,
+	.player .player__nav { width: auto; padding: 0 1rem; }
+	.player .player__bar { margin-bottom: 0; }
+	.player .player__nav { margin-top: 1rem; }
+
+	.player .player__frame {
+		width: 100%;
+		margin: auto 0 0;
+		border-radius: 0;
+		border-width: 1px 0;
+	}
+	.player--tall .player__frame,
+	.player--tall.player .player__frame {
+		width: min(calc(100% - 2rem), calc((100vh - 9.5rem) * 9 / 16));
+		width: min(calc(100% - 2rem), calc((100dvh - 9.5rem) * 9 / 16));
+		margin: auto;
+		border-radius: var(--radius);
+		border-width: 1px;
+	}
+
+	.player__turn {
+		display: flex;
+		justify-content: center;
+		margin: 1.1rem 1rem auto;
+	}
+	.player--tall .player__turn { display: none; }
+
+	.player .player__step { min-height: 2.75rem; padding: 0 1.1rem; }
+}
+
+/* Phones turned sideways: the video fills the height of the screen, the
+   buttons move to the dark edges beside it */
+@media (orientation: landscape) and (max-height: 540px) {
+	.player {
+		--rail: calc(4.25rem + max(env(safe-area-inset-left), env(safe-area-inset-right)));
+		width: 100%;
+		height: 100%;
+		max-width: 100%;
+		max-height: 100%;
+		margin: 0;
+		padding: 0;
+		background: #000;
+	}
+	.player[open] { display: grid; place-items: center; }
+
+	.player .player__frame {
+		width: min(calc(100vw - 2 * var(--rail)), calc((100vh - 1rem) * 16 / 9));
+		width: min(calc(100vw - 2 * var(--rail)), calc((100dvh - 1rem) * 16 / 9));
+		border-color: #1b1d22;
+	}
+	.player--tall.player .player__frame {
+		width: calc((100vh - 1rem) * 9 / 16);
+		width: calc((100dvh - 1rem) * 9 / 16);
+	}
+
+	.player .player__bar,
+	.player .player__nav { width: auto; margin: 0; }
+	.player .player__title,
+	.player .player__ext,
+	.player .player__copy,
+	.player .player__count,
+	.player .player__turn { display: none; }
+
+	.player .player__bar {
+		position: fixed;
+		top: max(0.6rem, env(safe-area-inset-top));
+		right: max(0.6rem, env(safe-area-inset-right));
+	}
+
+	.player .player__close,
+	.player .player__step {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		min-height: 0;
+		padding: 0;
+		border-radius: 50%;
+		background: rgba(30, 32, 38, 0.85);
+	}
+	.player .player__close { font-size: 0; letter-spacing: 0; }
+	.player .player__close::before { content: "\00d7"; font-family: var(--font-body); font-size: 1.6rem; line-height: 1; }
+
+	.player__step-text {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+	.player .player__step { position: fixed; top: 50%; margin-top: -1.375rem; }
+	.player .player__step:not(.player__step--next) { left: max(0.6rem, env(safe-area-inset-left)); }
+	.player .player__step--next { right: max(0.6rem, env(safe-area-inset-right)); }
+}
+
 /* ---------- Preview monitor (intro) ---------- */
 
 .monitor {
