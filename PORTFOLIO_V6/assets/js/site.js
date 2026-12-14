@@ -152,7 +152,38 @@
 		var copyBtn = document.getElementById('player-copy');
 		var prevBtn = document.getElementById('player-prev');
 		var nextBtn = document.getElementById('player-next');
+		var hint = document.getElementById('player-hint');
+		var fullBtn = document.getElementById('player-full');
 		if (!dialog || !frame || typeof dialog.showModal !== 'function') return;   // links open in a new tab instead
+
+		// On phones the player covers the whole screen, so a tap on the dark
+		// area beside the video should not close it.
+		var phoneLayout = window.matchMedia
+			? window.matchMedia('(max-width: 600px) and (orientation: portrait), (orientation: landscape) and (max-height: 540px)')
+			: { matches: false };
+
+		// Android phones can put the video in full screen and turn it sideways
+		// with one tap. iPhones cannot, so they get a hint to turn the phone.
+		var canFull = !!((frame.requestFullscreen || frame.webkitRequestFullscreen) &&
+			(document.fullscreenEnabled || document.webkitFullscreenEnabled));
+		function fullElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+		if (fullBtn && canFull) {
+			fullBtn.hidden = false;
+			if (hint) hint.hidden = true;
+			fullBtn.addEventListener('click', function () {
+				var request = frame.requestFullscreen ? frame.requestFullscreen() : frame.webkitRequestFullscreen();
+				Promise.resolve(request).then(function () {
+					if (screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape');
+				}).catch(function () { /* full screen without turning is fine too */ });
+			});
+			['fullscreenchange', 'webkitfullscreenchange'].forEach(function (type) {
+				document.addEventListener(type, function () {
+					if (!fullElement() && screen.orientation && screen.orientation.unlock) {
+						try { screen.orientation.unlock(); } catch (err) { /* not locked */ }
+					}
+				});
+			});
+		}
 
 		// YouTube refuses to play inside a page opened straight from disk (file://).
 		// There those videos keep opening on YouTube; on the live site they play here.
@@ -242,6 +273,23 @@
 			if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); }
 		});
 
+		// On phones, a sideways swipe on the dark area around the video moves to
+		// the next or previous one (the video itself keeps its own touch controls).
+		var touchX = null, touchY = 0;
+		dialog.addEventListener('touchstart', function (e) {
+			var onControl = e.target.closest && e.target.closest('a, button');
+			if (e.touches.length !== 1 || onControl) { touchX = null; return; }
+			touchX = e.touches[0].clientX;
+			touchY = e.touches[0].clientY;
+		}, { passive: true });
+		dialog.addEventListener('touchend', function (e) {
+			if (touchX === null || list.length < 2) return;
+			var t = e.changedTouches[0];
+			var dx = t.clientX - touchX, dy = t.clientY - touchY;
+			touchX = null;
+			if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+		}, { passive: true });
+
 		if (closeBtn) closeBtn.addEventListener('click', function () { dialog.close(); });
 
 		// Copies a link that opens the page straight on the current video.
@@ -256,11 +304,17 @@
 			});
 		});
 
-		// Click on the dark area around the video closes it.
-		dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+		// Click on the dark area around the video closes it (not on phones, see above).
+		dialog.addEventListener('click', function (e) {
+			if (e.target === dialog && !phoneLayout.matches) dialog.close();
+		});
 
 		// Stop playback whenever the player closes (button, backdrop or Escape).
 		dialog.addEventListener('close', function () {
+			if (fullElement()) {
+				var exit = document.exitFullscreen || document.webkitExitFullscreen;
+				if (exit) { try { exit.call(document); } catch (err) { /* already left */ } }
+			}
 			frame.textContent = '';
 			frame.classList.remove('is-loading');
 			doc.classList.remove('is-locked');
