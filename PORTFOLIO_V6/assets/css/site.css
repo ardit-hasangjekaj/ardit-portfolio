@@ -244,8 +244,8 @@ h1, h2 {
 }
 
 .hero h1 {
-	font-size: clamp(3.1rem, 13.5vw, 9.75rem);
-	font-size: clamp(3.1rem, min(20cqi, 21vh), 9.75rem);
+	font-size: clamp(2.6rem, 13.5vw, 9.75rem);
+	font-size: clamp(2.6rem, min(18.8cqi, 21vh), 9.75rem);
 	line-height: 0.84;
 	margin-top: -0.25rem;
 }
