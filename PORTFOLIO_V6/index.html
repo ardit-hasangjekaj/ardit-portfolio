@@ -114,6 +114,11 @@
 					<h2>Client work</h2>
 				</header>
 
+				<!-- Each video card has three versions of the video:
+				       data-video    the copy played on this site (made from video-parts by build.sh)
+				       data-preview  a short silent clip that plays on the thumbnail
+				       data-embed    the Google Drive player, used only if the copy above is missing -->
+
 				<!-- Long-form -->
 				<div class="track" id="long-form">
 					<header class="track__head">
@@ -123,18 +128,19 @@
 
 						<figure class="tile">
 							<a class="card card--wide js-play" href="https://drive.google.com/file/d/1CZJG-kP3v1RgvTjN1I1bvB4_aN8dmLdP/view" target="_blank" rel="noopener noreferrer"
-								data-embed="https://drive.google.com/file/d/1CZJG-kP3v1RgvTjN1I1bvB4_aN8dmLdP/preview" data-ratio="wide" data-title="Nimule: Revenge Killings" data-id="nimule">
+								data-embed="https://drive.google.com/file/d/1CZJG-kP3v1RgvTjN1I1bvB4_aN8dmLdP/preview" data-ratio="wide" data-title="Nimule: Revenge Killings" data-id="nimule"
+								data-video="videos/nimule.mp4" data-preview="videos/previews/nimule.mp4">
 								<img src="images/web/nimule.jpg" width="1600" height="810" alt="Nimule: Revenge Killings title card" />
 								<span class="card__play" aria-hidden="true"></span>
 							</a>
 							<figcaption>Nimule: Revenge Killings</figcaption>
 						</figure>
 
-						<!-- Thumbnail comes straight from Google Drive for now. To use your own, save it in images/web and change src. -->
 						<figure class="tile">
 							<a class="card card--wide js-play" href="https://drive.google.com/file/d/1LwyQxgdL_pMOY1v7xq-ibpE8xUI9Blzc/view" target="_blank" rel="noopener noreferrer"
-								data-embed="https://drive.google.com/file/d/1LwyQxgdL_pMOY1v7xq-ibpE8xUI9Blzc/preview" data-ratio="wide" data-title="CureGRIN: Traynelis" data-id="curegrin-traynelis">
-								<img src="https://drive.google.com/thumbnail?id=1LwyQxgdL_pMOY1v7xq-ibpE8xUI9Blzc&amp;sz=w1280" width="1280" height="675" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" alt="CureGRIN: Traynelis" />
+								data-embed="https://drive.google.com/file/d/1LwyQxgdL_pMOY1v7xq-ibpE8xUI9Blzc/preview" data-ratio="wide" data-title="CureGRIN: Traynelis" data-id="curegrin-traynelis"
+								data-video="videos/curegrin-traynelis.mp4" data-preview="videos/previews/curegrin-traynelis.mp4">
+								<img src="images/web/curegrin-traynelis.jpg" width="1280" height="675" loading="lazy" decoding="async" alt="CureGRIN: Traynelis" />
 								<span class="card__play" aria-hidden="true"></span>
 							</a>
 							<figcaption>CureGRIN: Traynelis</figcaption>
@@ -153,7 +159,8 @@
 
 						<figure class="tile">
 							<a class="card card--tall js-play" href="https://drive.google.com/file/d/1x9Q5G9gSnoyyxduUVMAOjAWtTFSPFJJO/view" target="_blank" rel="noopener noreferrer"
-								data-embed="https://drive.google.com/file/d/1x9Q5G9gSnoyyxduUVMAOjAWtTFSPFJJO/preview" data-ratio="tall" data-title="Alex's Appletini" data-id="appletini">
+								data-embed="https://drive.google.com/file/d/1x9Q5G9gSnoyyxduUVMAOjAWtTFSPFJJO/preview" data-ratio="tall" data-title="Alex's Appletini" data-id="appletini"
+								data-video="videos/appletini.mp4" data-preview="videos/previews/appletini.mp4">
 								<img src="images/web/appletini.jpg" width="720" height="1280" loading="lazy" decoding="async" alt="Alex's Appletini cocktail reel" />
 								<span class="card__play" aria-hidden="true"></span>
 							</a>
@@ -162,7 +169,8 @@
 
 						<figure class="tile">
 							<a class="card card--tall js-play" href="https://drive.google.com/file/d/16-9Wy7DSBpqb_nfVD7QwGzq1wTVQD8W2/view" target="_blank" rel="noopener noreferrer"
-								data-embed="https://drive.google.com/file/d/16-9Wy7DSBpqb_nfVD7QwGzq1wTVQD8W2/preview" data-ratio="tall" data-title="Day 1 Million" data-id="day-1-million">
+								data-embed="https://drive.google.com/file/d/16-9Wy7DSBpqb_nfVD7QwGzq1wTVQD8W2/preview" data-ratio="tall" data-title="Day 1 Million" data-id="day-1-million"
+								data-video="videos/day-1-million.mp4" data-preview="videos/previews/day-1-million.mp4">
 								<img src="images/web/reel-2.jpg" width="720" height="1280" loading="lazy" decoding="async" alt="Day 1 Million: driving a Lamborghini around the world" />
 								<span class="card__play" aria-hidden="true"></span>
 							</a>
@@ -171,7 +179,8 @@
 
 						<figure class="tile">
 							<a class="card card--tall js-play" href="https://drive.google.com/file/d/1DV_6esKFVrE6magXj5cNVEFl40nkwZ7V/view" target="_blank" rel="noopener noreferrer"
-								data-embed="https://drive.google.com/file/d/1DV_6esKFVrE6magXj5cNVEFl40nkwZ7V/preview" data-ratio="tall" data-title="How I went from 5mm deep pockets" data-id="deep-pockets">
+								data-embed="https://drive.google.com/file/d/1DV_6esKFVrE6magXj5cNVEFl40nkwZ7V/preview" data-ratio="tall" data-title="How I went from 5mm deep pockets" data-id="deep-pockets"
+								data-video="videos/deep-pockets.mp4" data-preview="videos/previews/deep-pockets.mp4">
 								<img src="images/web/reel-3.jpg" width="720" height="1280" loading="lazy" decoding="async" alt="How I went from 5mm deep pockets" />
 								<span class="card__play" aria-hidden="true"></span>
 							</a>
@@ -180,7 +189,8 @@
 
 						<figure class="tile">
 							<a class="card card--tall js-play" href="https://drive.google.com/file/d/1Kw8-wOvN2A0C1ZCt5fcccwLIqBxswFpu/view" target="_blank" rel="noopener noreferrer"
-								data-embed="https://drive.google.com/file/d/1Kw8-wOvN2A0C1ZCt5fcccwLIqBxswFpu/preview" data-ratio="tall" data-title="Golf holder" data-id="golf-holder">
+								data-embed="https://drive.google.com/file/d/1Kw8-wOvN2A0C1ZCt5fcccwLIqBxswFpu/preview" data-ratio="tall" data-title="Golf holder" data-id="golf-holder"
+								data-video="videos/golf-holder.mp4" data-preview="videos/previews/golf-holder.mp4">
 								<img src="images/web/sc5.jpg" width="720" height="1280" loading="lazy" decoding="async" alt="Golf holder product video" />
 								<span class="card__play" aria-hidden="true"></span>
 							</a>
@@ -189,19 +199,19 @@
 
 						<figure class="tile">
 							<a class="card card--tall js-play" href="https://drive.google.com/file/d/156qG8ShyfGnWsIjeEw74x_hPWU10osv6/view" target="_blank" rel="noopener noreferrer"
-								data-embed="https://drive.google.com/file/d/156qG8ShyfGnWsIjeEw74x_hPWU10osv6/preview" data-ratio="tall" data-title="5 Watches That Shouldn't Look This Expensive" data-id="watches">
+								data-embed="https://drive.google.com/file/d/156qG8ShyfGnWsIjeEw74x_hPWU10osv6/preview" data-ratio="tall" data-title="5 Watches That Shouldn't Look This Expensive" data-id="watches"
+								data-video="videos/watches.mp4" data-preview="videos/previews/watches.mp4">
 								<img src="images/web/reel-4.jpg" width="720" height="1280" loading="lazy" decoding="async" alt="5 Watches That Shouldn't Look This Expensive" />
 								<span class="card__play" aria-hidden="true"></span>
 							</a>
 							<figcaption>5 Watches That Shouldn't Look This Expensive</figcaption>
 						</figure>
 
-						<!-- Added Nov 2026. Thumbnails come straight from Google Drive for now.
-						     To use your own, save a 720x1280 image in images/web and change src. -->
 						<figure class="tile">
 							<a class="card card--tall js-play" href="https://drive.google.com/file/d/1LeEmHd55GaIC--lI8bRwJiO-gkJj-DF2/view" target="_blank" rel="noopener noreferrer"
-								data-embed="https://drive.google.com/file/d/1LeEmHd55GaIC--lI8bRwJiO-gkJj-DF2/preview" data-ratio="tall" data-title="J.D. LaRock Boston reel" data-id="jd-larock-boston">
-								<img src="https://drive.google.com/thumbnail?id=1LeEmHd55GaIC--lI8bRwJiO-gkJj-DF2&amp;sz=w720" width="720" height="1280" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" alt="J.D. LaRock Boston reel" />
+								data-embed="https://drive.google.com/file/d/1LeEmHd55GaIC--lI8bRwJiO-gkJj-DF2/preview" data-ratio="tall" data-title="J.D. LaRock Boston reel" data-id="jd-larock-boston"
+								data-video="videos/jd-larock-boston.mp4" data-preview="videos/previews/jd-larock-boston.mp4">
+								<img src="images/web/jd-larock-boston.jpg" width="720" height="1280" loading="lazy" decoding="async" alt="J.D. LaRock Boston reel" />
 								<span class="card__play" aria-hidden="true"></span>
 							</a>
 							<figcaption>J.D. LaRock Boston reel</figcaption>
@@ -209,8 +219,9 @@
 
 						<figure class="tile">
 							<a class="card card--tall js-play" href="https://drive.google.com/file/d/1nDuG6ZNnIbx_w23V8HeuFFZDqf4GvHrK/view" target="_blank" rel="noopener noreferrer"
-								data-embed="https://drive.google.com/file/d/1nDuG6ZNnIbx_w23V8HeuFFZDqf4GvHrK/preview" data-ratio="tall" data-title="J.D. LaRock Boston reel 2" data-id="jd-larock-boston-2">
-								<img src="https://drive.google.com/thumbnail?id=1nDuG6ZNnIbx_w23V8HeuFFZDqf4GvHrK&amp;sz=w720" width="720" height="1280" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" alt="J.D. LaRock Boston reel 2" />
+								data-embed="https://drive.google.com/file/d/1nDuG6ZNnIbx_w23V8HeuFFZDqf4GvHrK/preview" data-ratio="tall" data-title="J.D. LaRock Boston reel 2" data-id="jd-larock-boston-2"
+								data-video="videos/jd-larock-boston-2.mp4" data-preview="videos/previews/jd-larock-boston-2.mp4">
+								<img src="images/web/jd-larock-boston-2.jpg" width="720" height="1280" loading="lazy" decoding="async" alt="J.D. LaRock Boston reel 2" />
 								<span class="card__play" aria-hidden="true"></span>
 							</a>
 							<figcaption>J.D. LaRock Boston reel 2</figcaption>
@@ -218,8 +229,9 @@
 
 						<figure class="tile">
 							<a class="card card--tall js-play" href="https://drive.google.com/file/d/19BJ02ZNVZ-2M23Ay1hxl3pmbsZk8d90y/view" target="_blank" rel="noopener noreferrer"
-								data-embed="https://drive.google.com/file/d/19BJ02ZNVZ-2M23Ay1hxl3pmbsZk8d90y/preview" data-ratio="tall" data-title="Returned Order" data-id="returned-order">
-								<img src="https://drive.google.com/thumbnail?id=19BJ02ZNVZ-2M23Ay1hxl3pmbsZk8d90y&amp;sz=w720" width="720" height="1280" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" alt="Returned Order" />
+								data-embed="https://drive.google.com/file/d/19BJ02ZNVZ-2M23Ay1hxl3pmbsZk8d90y/preview" data-ratio="tall" data-title="Returned Order" data-id="returned-order"
+								data-video="videos/returned-order.mp4" data-preview="videos/previews/returned-order.mp4">
+								<img src="images/web/returned-order.jpg" width="720" height="1280" loading="lazy" decoding="async" alt="Returned Order" />
 								<span class="card__play" aria-hidden="true"></span>
 							</a>
 							<figcaption>Returned Order</figcaption>
@@ -266,8 +278,9 @@
 						<!-- AI-assisted edits -->
 						<figure class="tile">
 							<a class="card card--tall js-play" href="https://drive.google.com/file/d/1GfNSsIBohHJVDc66Nm7x5Q7ltozQEreQ/view" target="_blank" rel="noopener noreferrer"
-								data-embed="https://drive.google.com/file/d/1GfNSsIBohHJVDc66Nm7x5Q7ltozQEreQ/preview" data-ratio="tall" data-title="Fatty Liver" data-id="fatty-liver">
-								<img src="https://drive.google.com/thumbnail?id=1GfNSsIBohHJVDc66Nm7x5Q7ltozQEreQ&amp;sz=w720" width="720" height="1280" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" alt="Fatty Liver" />
+								data-embed="https://drive.google.com/file/d/1GfNSsIBohHJVDc66Nm7x5Q7ltozQEreQ/preview" data-ratio="tall" data-title="Fatty Liver" data-id="fatty-liver"
+								data-video="videos/fatty-liver.mp4" data-preview="videos/previews/fatty-liver.mp4">
+								<img src="images/web/fatty-liver.jpg" width="720" height="1280" loading="lazy" decoding="async" alt="Fatty Liver" />
 								<span class="card__play" aria-hidden="true"></span>
 							</a>
 							<figcaption>Fatty Liver<small class="made-with">Higgsfield + Premiere Pro</small></figcaption>
@@ -275,8 +288,9 @@
 
 						<figure class="tile">
 							<a class="card card--tall js-play" href="https://drive.google.com/file/d/1CNLXNtMwTY15iwWdAHZ2rCEbVwYKIMlC/view" target="_blank" rel="noopener noreferrer"
-								data-embed="https://drive.google.com/file/d/1CNLXNtMwTY15iwWdAHZ2rCEbVwYKIMlC/preview" data-ratio="tall" data-title="Prishtina Airbnb Arrival" data-id="prishtina-airbnb-arrival">
-								<img src="https://drive.google.com/thumbnail?id=1CNLXNtMwTY15iwWdAHZ2rCEbVwYKIMlC&amp;sz=w720" width="720" height="1280" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" alt="Prishtina Airbnb Arrival" />
+								data-embed="https://drive.google.com/file/d/1CNLXNtMwTY15iwWdAHZ2rCEbVwYKIMlC/preview" data-ratio="tall" data-title="Prishtina Airbnb Arrival" data-id="prishtina-airbnb-arrival"
+								data-video="videos/prishtina-airbnb-arrival.mp4" data-preview="videos/previews/prishtina-airbnb-arrival.mp4">
+								<img src="images/web/prishtina-airbnb-arrival.jpg" width="720" height="1280" loading="lazy" decoding="async" alt="Prishtina Airbnb Arrival" />
 								<span class="card__play" aria-hidden="true"></span>
 							</a>
 							<figcaption>Prishtina Airbnb Arrival<small class="made-with">Fable 5.2 + HyperFrames</small></figcaption>

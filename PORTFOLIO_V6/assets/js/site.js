@@ -1,14 +1,15 @@
 /* ==========================================================
    Ardit Hasangjekaj · portfolio
-   No dependencies. Five small parts:
+   No dependencies. Six small parts:
      1. Page timeline (bottom bar): clips sized to sections,
         playhead follows scroll, ruler can be dragged to scrub
      2. Video player: every thumbnail plays on the page, with
         previous / next and a shareable link per video
      3. Facebook players: loaded only when scrolled into view,
         and kept legible on narrow cards
-     4. Preview monitor in the intro: cuts through the client reels
-     5. Contact form (sends through Formspree without leaving the page)
+     4. Moving thumbnails: a silent clip plays on each video card
+     5. Preview monitor in the intro: cuts through the client reels
+     6. Contact form (sends through Formspree without leaving the page)
    The page works without this file: every video is still a link.
    ========================================================== */
 
@@ -162,17 +163,32 @@
 			? window.matchMedia('(max-width: 600px) and (orientation: portrait), (orientation: landscape) and (max-height: 540px)')
 			: { matches: false };
 
-		// Android phones can put the video in full screen and turn it sideways
-		// with one tap. iPhones cannot, so they get a hint to turn the phone.
+		// One tap for full screen. The site's own videos go full screen themselves
+		// (on iPhones too); for YouTube the frame around the player does. Where
+		// neither works, a hint to turn the phone is shown instead.
 		var canFull = !!((frame.requestFullscreen || frame.webkitRequestFullscreen) &&
 			(document.fullscreenEnabled || document.webkitFullscreenEnabled));
 		function fullElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
-		if (fullBtn && canFull) {
-			fullBtn.hidden = false;
-			if (hint) hint.hidden = true;
+		var probe = document.createElement('video');
+		var canVideoFull = canFull || !!probe.webkitEnterFullscreen;
+		function setFullButton(isVideo) {
+			var can = isVideo ? canVideoFull : canFull;
+			if (fullBtn) fullBtn.hidden = !can;
+			if (hint) hint.hidden = can;
+		}
+		if (fullBtn) {
 			fullBtn.addEventListener('click', function () {
-				var request = frame.requestFullscreen ? frame.requestFullscreen() : frame.webkitRequestFullscreen();
-				Promise.resolve(request).then(function () {
+				var video = frame.querySelector('video');
+				var target = video || frame;
+				var enter = target.requestFullscreen || target.webkitRequestFullscreen;
+				if (!enter || !canFull) {
+					if (video && video.webkitEnterFullscreen) {
+						try { video.webkitEnterFullscreen(); } catch (err) { /* not loaded yet */ }
+					}
+					return;
+				}
+				if (video) video.play().catch(function () {});
+				Promise.resolve(enter.call(target)).then(function () {
 					if (screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape');
 				}).catch(function () { /* full screen without turning is fine too */ });
 			});
@@ -200,6 +216,8 @@
 			if (!known) {
 				list.push({
 					embed: link.dataset.embed,
+					video: link.dataset.video || '',
+					poster: (link.querySelector('img') || {}).src || '',
 					href: link.href,
 					title: link.dataset.title || '',
 					tall: link.dataset.ratio === 'tall',
@@ -222,10 +240,42 @@
 			try { history.replaceState(null, '', url); } catch (err) { /* file:// in some browsers */ }
 		}
 
-		function show(index) {
-			current = (index + list.length) % list.length;
-			var item = list[current];
+		// Takes the current video out and stops its download.
+		function empty() {
+			var old = frame.querySelector('video');
+			if (old) {
+				old.pause();
+				old.removeAttribute('src');
+				old.load();
+			}
+			frame.textContent = '';
+			frame.classList.remove('is-loading');
+		}
 
+		// The site's own copy, in the browser's normal video player.
+		function mountVideo(item) {
+			var video = document.createElement('video');
+			video.controls = true;
+			video.playsInline = true;
+			video.setAttribute('playsinline', '');
+			video.preload = 'auto';
+			video.poster = item.poster;
+			video.setAttribute('aria-label', item.title || 'Video');
+			video.addEventListener('error', function () {
+				// The copy is missing or will not play: use the Google Drive player.
+				if (video.parentNode !== frame) return;
+				frame.textContent = '';
+				mountEmbed(item);
+			});
+			video.src = item.video;
+			frame.appendChild(video);
+			setFullButton(true);
+			var started = video.play();
+			if (started) started.catch(function () { /* the visitor presses play */ });
+		}
+
+		// YouTube, TikTok and the Google Drive backup.
+		function mountEmbed(item) {
 			var iframe = document.createElement('iframe');
 			iframe.title = item.title || 'Video';
 			iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
@@ -233,8 +283,16 @@
 			frame.classList.add('is-loading');
 			iframe.addEventListener('load', function () { frame.classList.remove('is-loading'); });
 			iframe.src = item.embed;
-			frame.textContent = '';
 			frame.appendChild(iframe);
+			setFullButton(false);
+		}
+
+		function show(index) {
+			current = (index + list.length) % list.length;
+			var item = list[current];
+
+			empty();
+			if (item.video) mountVideo(item); else mountEmbed(item);
 
 			title.textContent = item.title;
 			if (count) count.textContent = (current + 1) + ' / ' + list.length;
@@ -249,6 +307,7 @@
 			if (!dialog.open) {
 				dialog.showModal();
 				doc.classList.add('is-locked');
+				document.dispatchEvent(new Event('player:toggle'));
 			}
 			setHash(item);
 		}
@@ -268,6 +327,7 @@
 		if (nextBtn) nextBtn.addEventListener('click', function () { show(current + 1); });
 
 		dialog.addEventListener('keydown', function (e) {
+			if (e.target.tagName === 'VIDEO') return;     // there the arrows move through the video
 			if (list.length < 2 || e.altKey || e.ctrlKey || e.metaKey) return;
 			if (e.key === 'ArrowLeft') { e.preventDefault(); show(current - 1); }
 			if (e.key === 'ArrowRight') { e.preventDefault(); show(current + 1); }
@@ -277,7 +337,7 @@
 		// the next or previous one (the video itself keeps its own touch controls).
 		var touchX = null, touchY = 0;
 		dialog.addEventListener('touchstart', function (e) {
-			var onControl = e.target.closest && e.target.closest('a, button');
+			var onControl = e.target.closest && e.target.closest('a, button, video');
 			if (e.touches.length !== 1 || onControl) { touchX = null; return; }
 			touchX = e.touches[0].clientX;
 			touchY = e.touches[0].clientY;
@@ -315,9 +375,9 @@
 				var exit = document.exitFullscreen || document.webkitExitFullscreen;
 				if (exit) { try { exit.call(document); } catch (err) { /* already left */ } }
 			}
-			frame.textContent = '';
-			frame.classList.remove('is-loading');
+			empty();
 			doc.classList.remove('is-locked');
+			document.dispatchEvent(new Event('player:toggle'));
 			setHash(null);
 		});
 
@@ -387,7 +447,72 @@
 		boxes.forEach(function (box) { watcher.observe(box); });
 	})();
 
-	/* ---------- 4. Preview monitor ---------- */
+	/* ---------- 4. Moving thumbnails ---------- */
+
+	// A short silent clip plays on the thumbnail: under the mouse on computers,
+	// and on the cards in the middle of the screen on phones. Nothing is
+	// downloaded before that, and it stays off for visitors who asked their
+	// device for less motion or less data.
+	var saveData = !!(navigator.connection && navigator.connection.saveData);
+	var canPreview = !reducedMotion && !saveData;
+
+	(function previews() {
+		var cards = slice.call(document.querySelectorAll('.card[data-preview]'));
+		if (!cards.length || !canPreview) return;
+
+		function play(card) {
+			card.wantsPreview = true;
+			if (doc.classList.contains('is-locked')) return;
+			var video = card.querySelector('video');
+			if (!video) {
+				video = document.createElement('video');
+				video.className = 'card__preview';
+				video.muted = video.loop = video.playsInline = true;
+				video.setAttribute('muted', '');
+				video.setAttribute('playsinline', '');
+				video.setAttribute('aria-hidden', 'true');
+				video.tabIndex = -1;
+				video.addEventListener('playing', function () { if (card.wantsPreview) video.classList.add('is-on'); });
+				video.src = card.dataset.preview;
+				card.insertBefore(video, card.querySelector('.card__play'));
+			}
+			var started = video.play();
+			if (started) started.catch(function () { /* the still thumbnail stays */ });
+		}
+		function stop(card, keep) {
+			if (!keep) card.wantsPreview = false;
+			var video = card.querySelector('video');
+			if (!video) return;
+			video.pause();
+			if (!keep) { video.classList.remove('is-on'); video.currentTime = 0; }
+		}
+
+		if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+			cards.forEach(function (card) {
+				card.addEventListener('mouseenter', function () { play(card); });
+				card.addEventListener('focus', function () { play(card); });
+				card.addEventListener('mouseleave', function () { stop(card); });
+				card.addEventListener('blur', function () { stop(card); });
+			});
+		} else if ('IntersectionObserver' in window) {
+			var middle = new IntersectionObserver(function (entries) {
+				entries.forEach(function (entry) {
+					if (entry.isIntersecting) play(entry.target); else stop(entry.target);
+				});
+			}, { rootMargin: '-42% 0px -42% 0px' });
+			cards.forEach(function (card) { middle.observe(card); });
+		}
+
+		document.addEventListener('player:toggle', function () {
+			var open = doc.classList.contains('is-locked');
+			cards.forEach(function (card) {
+				if (!card.wantsPreview) return;
+				if (open) stop(card, true); else play(card);
+			});
+		});
+	})();
+
+	/* ---------- 5. Preview monitor ---------- */
 
 	// Shows the client reels one after another with hard cuts, like a rough
 	// assembly. Timing comes from the CSS animation on the progress segments:
@@ -413,7 +538,8 @@
 				href: card.href,
 				embed: card.dataset.embed,
 				title: card.dataset.title || '',
-				src: img ? img.getAttribute('src') : ''
+				src: img ? img.getAttribute('src') : '',
+				preview: card.dataset.preview || ''
 			};
 		});
 
@@ -440,9 +566,30 @@
 				img.decoding = 'async';
 				img.className = 'monitor__frame';
 				img.src = clip.src;
-				screen.insertBefore(img, segs);
+				screen.insertBefore(img, reel || segs);
 				frames[i] = img;
 			});
+		}
+
+		// The moving version of the current clip, laid over its thumbnail.
+		var reel = null;
+		if (canPreview) {
+			reel = document.createElement('video');
+			reel.className = 'monitor__frame';
+			reel.muted = reel.loop = reel.playsInline = true;
+			reel.setAttribute('muted', '');
+			reel.setAttribute('playsinline', '');
+			reel.setAttribute('aria-hidden', 'true');
+			reel.tabIndex = -1;
+			reel.addEventListener('playing', function () { reel.classList.add('is-on'); });
+			screen.insertBefore(reel, segs);
+		}
+		function isPaused() {
+			return userPaused || offscreen || document.hidden || doc.classList.contains('is-locked');
+		}
+		function playReel() {
+			var started = reel && reel.getAttribute('src') ? reel.play() : null;
+			if (started) started.catch(function () { /* the still thumbnail stays */ });
 		}
 
 		function ready(i) { return frames[i] && frames[i].complete && frames[i].naturalWidth > 0; }
@@ -470,10 +617,16 @@
 			screen.setAttribute('aria-label', 'Play ' + clip.title);
 			titleEls.forEach(function (el) { el.textContent = clip.title; });
 			if (countEl) countEl.textContent = (index + 1) + ' / ' + n;
+			if (reel) {
+				reel.classList.remove('is-on');
+				if (clip.preview) reel.src = clip.preview; else reel.removeAttribute('src');
+				if (!isPaused()) playReel();
+			}
 		}
 
 		function sync() {
-			var paused = userPaused || offscreen || document.hidden;
+			var paused = isPaused();
+			if (reel) { if (paused) reel.pause(); else playReel(); }
 			root.classList.toggle('is-paused', paused);
 			if (toggle) {
 				toggle.textContent = userPaused ? 'Play' : 'Pause';
@@ -511,6 +664,7 @@
 		if (toggle) toggle.addEventListener('click', function () { userPaused = !userPaused; sync(); });
 		if (nextBtn) nextBtn.addEventListener('click', function () { cut(index + 1); });
 		document.addEventListener('visibilitychange', sync);
+		document.addEventListener('player:toggle', sync);
 
 		if ('IntersectionObserver' in window) {
 			new IntersectionObserver(function (entries) {
@@ -529,7 +683,7 @@
 		sync();
 	})();
 
-	/* ---------- 5. Contact form ---------- */
+	/* ---------- 6. Contact form ---------- */
 
 	(function contactForm() {
 		var form = document.getElementById('contact-form');
