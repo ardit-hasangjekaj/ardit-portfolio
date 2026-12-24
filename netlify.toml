@@ -1,7 +1,7 @@
 # The site lives in the PORTFOLIO_V6 folder, so publish that folder as the site root.
 [build]
   publish = "PORTFOLIO_V6"
-  command = ""
+  command = "sh build.sh"
 
 # Basic safety headers on every page
 [[headers]]
@@ -17,3 +17,9 @@
   for = "/images/*"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+# Videos: keep them for a week, so watching again costs no download
+[[headers]]
+  for = "/videos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
